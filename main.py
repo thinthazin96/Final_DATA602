@@ -333,3 +333,89 @@ plt.xticks(sorted(top_5_trends['Year'].unique().astype(int)))
 plt.grid(True, linestyle='--', alpha=0.5)
 plt.tight_layout()
 plt.show()
+
+##########################################################################
+
+# Which neighborhoods experienced the largest decrease or increase in shootings?
+
+# Check the years available
+print(sorted(df_shootings['YEAR'].unique()))
+
+# Count incidents by precinct and year
+precinct_yearly = (df_shootings.groupby(['YEAR', 'PRECINCT'])['INCIDENT_KEY'].nunique().reset_index())
+
+precinct_yearly.columns = [
+    'Year',
+    'Precinct',
+    'Shooting Incidents'
+]
+
+# Compare the first and last years
+
+start_year = 2006
+end_year = 2026
+
+precinct_comparison = precinct_yearly.pivot(
+    index='Precinct',
+    columns='Year',
+    values='Shooting Incidents'
+).fillna(0)
+
+precinct_comparison['Change'] = (precinct_comparison[end_year] - precinct_comparison[start_year])
+
+precinct_comparison = precinct_comparison.reset_index()
+
+print(precinct_comparison.head())
+
+# Identitfy the largesst Increases and decreases
+
+# Top 10 Precincts with the largest increases
+largest_increases = precinct_comparison.sort_values(
+    by='Change',
+    ascending=False
+).head(10)
+
+print("Top 10 Precincts with the Largest Increase:")
+print(largest_increases[['Precinct', 'Change']])
+
+# Top 10 Precincts with the largest decreases
+largest_decreases = precinct_comparison.sort_values(
+    by='Change',
+    ascending=True
+).head(10)
+
+print("Top 10 Precincts with the Largest Decrease:")
+print(largest_decreases[['Precinct', 'Change']])
+
+# Visualize the changes
+
+fig, axes = plt.subplots(1, 2, figsize=(15, 7))
+
+# Largest increases
+axes[0].barh(
+    largest_increases['Precinct'].astype(str),
+    largest_increases['Change'],
+    color='tomato'
+)
+
+axes[0].set_title('Top 10 Largest Increases')
+axes[0].set_xlabel('Change in Shooting Incidents')
+axes[0].invert_yaxis()
+
+# Largest decreases
+axes[1].barh(
+    largest_decreases['Precinct'].astype(str),
+    largest_decreases['Change'],
+    color='steelblue'
+)
+
+axes[1].set_title('Top 10 Largest Decreases')
+axes[1].set_xlabel('Change in Shooting Incidents')
+axes[1].invert_yaxis()
+
+plt.suptitle(
+    f'Changes in NYC Shooting Incidents ({start_year}-{end_year})'
+)
+
+plt.tight_layout()
+plt.show()
