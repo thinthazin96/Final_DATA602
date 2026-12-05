@@ -1,6 +1,7 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 import calendar
+import seaborn as sns
 
 # Read CSV file
 df_shootings = pd.read_csv("Datasets/Shootings_(2006-Present)_20261205.csv")
@@ -250,3 +251,85 @@ hightest_precinct = precinct_shootings.iloc[0]
 
 print(f"Precinct with the most incidents: {hightest_precinct['Precinct']}")
 print(f"Number of incidents: {hightest_precinct['Number of Shooting Incidents']}")
+
+#####################################################################################
+
+# How have shooting hotspots changed over time?
+
+# Extract the year
+df_shootings['YEAR'] = df_shootings['OCCUR_DATE'].dt.year
+
+# Count shooting incidents by precinct and year
+yearly_hotspots = (
+    df_shootings.groupby(['YEAR', 'PRECINCT'])['INCIDENT_KEY'].nunique().reset_index()
+)
+
+yearly_hotspots.columns = [
+    'Year',
+    'Precinct',
+    'Number of Shooting Incidents'
+]
+
+print(yearly_hotspots.head())
+
+# Identify the top 5 hospot precincts for each year
+
+top_hotspots = (
+    yearly_hotspots.sort_values(
+        ['Year', 'Number of Shooting Incidents'],
+        ascending=[True, False]
+    ).groupby('Year').head(5)
+)
+
+print(top_hotspots)
+
+# Visualize how hotspots change over time
+
+hotspot_pivot = yearly_hotspots.pivot(
+    index='Precinct',
+    columns='Year',
+    values='Number of Shooting Incidents'
+).fillna(0)
+
+plt.figure(figsize=(14,10))
+
+sns.heatmap(
+    hotspot_pivot,
+    cmap='Reds',
+    linewidths=0.3,
+    annot=False
+)
+
+plt.title('NYC Shooting Hotspots by Precinct Over Time')
+plt.xlabel('Year')
+plt.ylabel('Police Precinct')
+
+plt.tight_layout()
+plt.show()
+
+# Compare the top hotspots across years
+
+# Identify the five precincts with the highest total incidents
+top_5 = (yearly_hotspots.groupby('Precinct')['Number of Shooting Incidents'].sum().nlargest(5).index)
+
+# Filter the yearly data
+top_5_trends = yearly_hotspots[yearly_hotspots['Precinct'].isin(top_5)]
+
+plt.figure(figsize=(12, 6))
+
+sns.lineplot(
+    data=top_5_trends,
+    x='Year',
+    y='Number of Shooting Incidents',
+    hue='Precinct',
+    marker='o',
+    palette='tab10'
+)
+
+plt.title('Shooting Incident Trends in Top 5 NYC Hotspot Precincts')
+plt.xlabel('Year')
+plt.ylabel('Number of Shooting Incidents')
+plt.xticks(sorted(top_5_trends['Year'].unique().astype(int)))
+plt.grid(True, linestyle='--', alpha=0.5)
+plt.tight_layout()
+plt.show()
