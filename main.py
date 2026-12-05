@@ -203,3 +203,50 @@ highest_borough = borough_shootings.loc[
 print(f"Borough with the highest incidents: {highest_borough['Borough']}")
 
 print(f"Number of incidents:  {highest_borough['Number of Shooting Incidents']}")
+
+#####################################################################################
+
+# Which police precincts report the most incidents?
+
+# Count shooting incidents by precinct
+precinct_shootings = df_shootings.groupby('PRECINCT')['INCIDENT_KEY'].nunique().reset_index()
+
+precinct_shootings.columns = ['Precinct', 'Number of Shooting Incidents']
+
+# Sort form highest to lowest
+precinct_shootings = precinct_shootings.sort_values(
+    by='Number of Shooting Incidents',
+    ascending=False
+)
+
+print(precinct_shootings)
+
+# Display the top 10 precincts
+top_10_precincts = precinct_shootings.head(10)
+
+print(top_10_precincts)
+
+#Visualize the top 10 precincts
+plt.figure(figsize=(10,6))
+
+plt.barh(
+    top_10_precincts['Precinct'].astype(str),
+    top_10_precincts['Number of Shooting Incidents'],
+    color='steelblue'
+)
+
+plt.title('Top 10 NYC Police Precincts by Shooting Incidents')
+plt.xlabel('Number of Shooting Incidents')
+plt.ylabel('Police Precinct')
+
+plt.gca().invert_yaxis()
+plt.grid(axis='x', linestyle='--', alpha=0.5)
+
+plt.tight_layout()
+plt.show()
+
+# Identify the precinct with the highest number of incidents
+hightest_precinct = precinct_shootings.iloc[0]
+
+print(f"Precinct with the most incidents: {hightest_precinct['Precinct']}")
+print(f"Number of incidents: {hightest_precinct['Number of Shooting Incidents']}")
