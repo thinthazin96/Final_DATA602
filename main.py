@@ -419,3 +419,159 @@ plt.suptitle(
 
 plt.tight_layout()
 plt.show()
+
+################################################################
+
+# What is the distribution of victim age?
+
+# Count victims by age group
+age_distribution = df_victims['VICTIM_AGE_GROUP'].value_counts().reset_index()
+
+age_distribution.columns = ['Age Group', 'Number of Victims']
+
+# Cleanup by removing UNKOWN and ERROR
+age_distribution = age_distribution[
+    ~age_distribution['Age Group'].isin(['UNKNOWN', 'ERROR', '1022'])
+]
+
+print(age_distribution)
+
+# Calculate percentages
+age_distribution['Percentage'] = (
+    age_distribution['Number of Victims'] /
+    age_distribution['Number of Victims'].sum()
+) * 100
+
+print(age_distribution.round(2))
+
+# Visualize the age distribution
+plt.figure(figsize=(10, 6))
+
+plt.bar(
+    age_distribution['Age Group'],
+    age_distribution['Number of Victims'],
+    color='steelblue'
+)
+
+plt.title('Distribution of Shooting Victims by Age Group')
+plt.xlabel('Victim Age Group')
+plt.ylabel('Number of Victims')
+plt.xticks(rotation=45)
+plt.grid(axis='y', linestyle='--', alpha=0.5)
+
+plt.tight_layout()
+plt.show()
+
+# Visualize the percentage distribution
+plt.figure(figsize=(9, 7))
+
+plt.pie(
+    age_distribution['Number of Victims'],
+    labels=age_distribution['Age Group'],
+    autopct='%1.1f%%',
+    startangle=90
+)
+
+plt.title('Percentage Distribution of Shooting Victims by Age Group')
+plt.tight_layout()
+plt.show()
+
+# Identify the most affected age group
+most_affected_age = age_distribution.iloc[0]
+
+print(f"Age group with the most victims: {most_affected_age['Age Group']}")
+print(f"Number of victims: {most_affected_age['Number of Victims']}")
+print(f"Percentage: {most_affected_age['Percentage']:.2f}%")
+
+#############################################################################
+
+# What percentage of incidents involve multiple victims?
+
+# Count Victims per incident
+victims_per_incident = (
+    df_victims.groupby('INCIDENT_KEY')['VICTIM_ID'].count().reset_index(name='Number of Victims')
+)
+
+print(victims_per_incident.head())
+
+# Identify incidents involving multiple victims
+multiple_victim_incidents = victims_per_incident[
+    victims_per_incident['Number of Victims'] > 1
+]
+
+print(multiple_victim_incidents.head())
+
+# Calculate the percentage
+total_incidents = len(victims_per_incident)
+
+multiple_incidents = len(multiple_victim_incidents)
+
+percentage = (multiple_incidents / total_incidents) * 100
+
+print(f"Total incidents: {total_incidents}")
+print(f"Incidents involving multiple victims: {multiple_incidents}")
+print(f"Percentage of multiple-victim incidents: {percentage:.2f}%")
+
+# Visualize the results
+single_incidents = total_incidents - multiple_incidents
+
+labels = ['Single Victim', 'Multiple Victims']
+values = [single_incidents, multiple_incidents]
+
+plt.figure(figsize=(8,8))
+
+plt.pie(
+    values,
+    labels=labels,
+    autopct='%1.1f%%',
+    colors=['steelblue', 'coral'],
+    startangle=90
+)
+
+plt.title('Percentage of NYC Shooting Incidents by Number of Victims')
+plt.tight_layout()
+plt.show()
+
+###############################################################
+
+# What percentage of incidents involve Fatals?
+print(df_victims['STAT_MURDER_FLG'].value_counts(dropna=False))
+
+# Identify incidents involving fatalities
+fatal_incidents = df_victims[
+    df_victims['STAT_MURDER_FLG'] == 'Y'
+]['INCIDENT_KEY'].nunique()
+
+total_incidents = df_victims['INCIDENT_KEY'].nunique()
+
+# Calculate the percentage 
+fatal_percentage = (fatal_incidents / total_incidents) * 100
+
+print(f"Total incidents: {total_incidents}")
+print(f"Incidents involving fatalities: {fatal_incidents}")
+print(f"Percentage involving fatalities: {fatal_percentage:.2f}%")
+
+# Visualize the results
+import matplotlib.pyplot as plt
+
+non_fatal_incidents = total_incidents - fatal_incidents
+
+labels = ['Fatal Incidents', 'Non-Fatal Incidents']
+values = [fatal_incidents, non_fatal_incidents]
+
+plt.figure(figsize=(8, 8))
+
+plt.pie(
+    values,
+    labels=labels,
+    autopct='%1.1f%%',
+    colors=['coral', 'steelblue'],
+    startangle=90
+)
+
+plt.title('Percentage of NYC Shooting Incidents Involving Fatalities')
+plt.tight_layout()
+plt.show()
+
+
+
