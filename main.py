@@ -662,3 +662,124 @@ plt.xticks(rotation=45)
 
 plt.tight_layout()
 plt.show()
+
+################################################################################
+
+# how many victims are associated with each shooting incident and how many offenders are recorded in each incident.
+
+# Count the number of victims in each incident
+victims_per_incident = (
+    df_victims.groupby('INCIDENT_KEY')
+    .size()
+    .reset_index(name='TOTAL_VICTIMS')
+)
+
+print(victims_per_incident.head())
+
+# Count the number of offenders in each incident
+offenders_per_incident = (
+    df_offenders.groupby('INCIDENT_KEY')
+    .size()
+    .reset_index(name='TOTAL_OFFENDERS')
+)
+
+print(offenders_per_incident.head())
+
+# Count the shooting, offender and victim datasets
+
+# Start with shooting data
+df_incident_analysis = df_shootings.copy()
+
+# Merge victim counts
+df_incident_analysis = df_incident_analysis.merge(
+    victims_per_incident,
+    on='INCIDENT_KEY',
+    how='left'
+)
+
+# Merge offender counts
+df_incident_analysis = df_incident_analysis.merge(
+    offenders_per_incident,
+    on='INCIDENT_KEY',
+    how='left'
+)
+
+# Replace missing counts with zero
+df_incident_analysis[['TOTAL_VICTIMS', 'TOTAL_OFFENDERS']] = (
+    df_incident_analysis[['TOTAL_VICTIMS', 'TOTAL_OFFENDERS']]
+    .fillna(0)
+    .astype(int)
+)
+
+print(df_incident_analysis.head())
+
+# Analyze the number of victims per shooting
+victim_distribution = (
+    df_incident_analysis['TOTAL_VICTIMS']
+    .value_counts()
+    .sort_index()
+)
+
+print(victim_distribution)
+
+# Visualize the number of victims per shooting
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+plt.figure(figsize=(10, 6))
+
+sns.countplot(
+    data=df_incident_analysis,
+    x='TOTAL_VICTIMS',
+    color='steelblue'
+)
+
+plt.title('Distribution of Victims per Shooting Incident')
+plt.xlabel('Number of Victims')
+plt.ylabel('Number of Shooting Incidents')
+
+plt.tight_layout()
+plt.show()
+
+# Analyze offenders versus victims
+offender_victim_analysis = (
+    df_incident_analysis
+    .groupby('TOTAL_OFFENDERS')
+    .agg(
+        TOTAL_INCIDENTS=('INCIDENT_KEY', 'count'),
+        AVG_VICTIMS=('TOTAL_VICTIMS', 'mean'),
+        MAX_VICTIMS=('TOTAL_VICTIMS', 'max')
+    )
+    .round(2)
+    .reset_index()
+)
+
+print(offender_victim_analysis)
+
+# Visualize the relationship
+plt.figure(figsize=(10, 6))
+
+sns.scatterplot(
+    data=df_incident_analysis,
+    x='TOTAL_OFFENDERS',
+    y='TOTAL_VICTIMS',
+    alpha=0.5
+)
+
+plt.title('Relationship Between Number of Offenders and Victims')
+plt.xlabel('Number of Recorded Offenders')
+plt.ylabel('Number of Victims')
+
+plt.tight_layout()
+plt.show()
+
+# Identify incidents with the highest number of victims
+top_incidents = (
+    df_incident_analysis
+    .sort_values('TOTAL_VICTIMS', ascending=False)
+    [['INCIDENT_KEY', 'OCCUR_DATE', 'BORO',
+      'TOTAL_OFFENDERS', 'TOTAL_VICTIMS']]
+    .head(10)
+)
+
+print(top_incidents)
