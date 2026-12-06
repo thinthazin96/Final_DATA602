@@ -573,5 +573,92 @@ plt.title('Percentage of NYC Shooting Incidents Involving Fatalities')
 plt.tight_layout()
 plt.show()
 
+#############################################################################
 
+# What is the distribution of perpitrator age?
 
+# Check the age-group distribution
+
+# Values to remove
+values_to_drop = ['1020', '1028', '2021', '940', '224', '1822', 'UNKNOWN']
+
+# Filter the DataFrame
+df_offenders = df_offenders[
+    ~df_offenders['PERP_AGE_GROUP'].isin(values_to_drop)
+]
+
+print(df_offenders['PERP_AGE_GROUP'].value_counts())
+
+# Count prepetrators in each age group
+age_distribution = df_offenders['PERP_AGE_GROUP'].value_counts()
+
+print(age_distribution)
+
+# Calculate percentage percentage
+age_precentage = (
+    df_offenders['PERP_AGE_GROUP'].value_counts(normalize=True) * 100
+)
+
+# Visualize age distribution
+plt.figure(figsize=(10,6))
+
+sns.countplot(
+    data=df_offenders,
+    x='PERP_AGE_GROUP',
+    order=df_offenders['PERP_AGE_GROUP'].value_counts().index,
+    color='steelblue'
+)
+
+plt.title('Distribution of Perpetrators by Age Group')
+plt.xlabel('Perpetrator Age Group')
+plt.xlabel('Number of Perpetrators')
+plt.xticks(rotation=45)
+
+plt.tight_layout()
+plt.show()
+
+# Check missing values
+print("Missing age groups:", df_offenders['PERP_AGE_GROUP'].isna().sum())
+
+#############################################################################
+
+# What percentage of race commit the shooting?
+
+df_offenders = df_offenders[
+    df_offenders['PERP_RACE'].str.upper() != 'UNKNOWN'
+]
+
+print(df_offenders['PERP_RACE'].value_counts())
+
+# Calculate the percentage by race
+race_percentage = (df_offenders['PERP_RACE'].value_counts(normalize=True) * 100)
+
+print(race_percentage.round(2))
+
+# Calculate frequency and percentage
+race_distribution = df_offenders['PERP_RACE'].value_counts()
+
+race_summary = pd.DataFrame({
+    'Count': race_distribution,
+    'Percentage': (df_offenders['PERP_RACE'].value_counts(normalize=True) * 100).round(2)
+})
+
+print(race_summary)
+
+# Visualize the distribution
+
+plt.figure(figsize=(10,6))
+
+sns.barplot(
+    x=race_percentage.index,
+    y=race_percentage.values,
+    color='steelblue'
+)
+
+plt.title('Percentage Distribution of Perpetrators by Race')
+plt.xlabel('Perpetrator Race')
+plt.ylabel('Percentage (%)')
+plt.xticks(rotation=45)
+
+plt.tight_layout()
+plt.show()
